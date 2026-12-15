@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-omikuji-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiOmikuji",
+  "ontologySha256": "8f5bcb7a06ec625996c05075d3f85431923d115f61f81cbcbdab55a669dbab51",
+  "ontologyMetadataSha256": "b046c326a55074a6c51ea7f799231a31bdf9f3dea183a862978c62330c315bbd",
+  "sdkTreeSha256": "7f48fef95c56f781cd4ca3543a234a2bcdfe3830bd36a1da02df4e5a0502b222",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "681fcba7811caf03e6c2c8e830618cb1cb473b123435d7c2b7f9a42a0ccad9c7"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "393dd288b7961ba1e023c9f3be7483258b1f3ce5bb46e363b1202c6b5294e970"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "b0a9773645ef768fd68dd3e0e3bbe70f6d0094ae8199bad516dc12d16007059d"
+    },
+    {
+      "path": "sdk/ontology/actions/captureStorageSnapshot.ts",
+      "sha256": "d6a69a7fc628beae883e71613ae3b862d2f39c784831b62d1b4ffad91ee2b874"
+    },
+    {
+      "path": "sdk/ontology/actions/createShrine.ts",
+      "sha256": "495e6df15e3458106fbb78e7a9108ef40a87ebdf79705c73c4bdb1abe20fbd52"
+    },
+    {
+      "path": "sdk/ontology/actions/drawFortune.ts",
+      "sha256": "700e3eb27fb5645971ab1c504b8b0ef029cae5568f953bc1d8a44aa3f0f5d8f7"
+    },
+    {
+      "path": "sdk/ontology/actions/resetFortune.ts",
+      "sha256": "6bf853e18a5bf23e3b6012359270d7d1a777b48c43dda744030d38dd9647a871"
+    },
+    {
+      "path": "sdk/ontology/actions/updateShrineWeights.ts",
+      "sha256": "e9da84bc316bdd95a4749ce759d8286536079ebdb5f0ba5c32f91c21006e587e"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "299cf100af80c7669e4d54737a49ec7a4b6bebfb7a42c97402fef3636a32399b"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "fc974b4d37ebd192bbc87d60d8dbad3a895b1f4c178e87ab8d46e8cbe239b9fa"
+    },
+    {
+      "path": "sdk/ontology/objects/DrawSession.ts",
+      "sha256": "a60df7246045e8a418f6ef39da3f2baa11c37e44a5571786bfc4575174105140"
+    },
+    {
+      "path": "sdk/ontology/objects/FortuneRecord.ts",
+      "sha256": "049d0362505b81ef2fafb3d86dcb508abc972ef2675668966eb04c135e409abe"
+    },
+    {
+      "path": "sdk/ontology/objects/FortuneWeightEntry.ts",
+      "sha256": "4f9be7d6bc7d91cf5409c1c8a8485d9b8297dafd75a005b9878ea7c79cce413a"
+    },
+    {
+      "path": "sdk/ontology/objects/LocalStorageSnapshot.ts",
+      "sha256": "0d941bef77075bea97e55f96a4c8cf6b355b4ede5b58a037e49f0c41e5931503"
+    },
+    {
+      "path": "sdk/ontology/objects/Shrine.ts",
+      "sha256": "06ce0ee8f981a2773d3f27e3fed95a981d2f336665ee11b6e09c9d29592e3589"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
