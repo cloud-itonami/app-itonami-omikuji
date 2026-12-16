@@ -2,7 +2,7 @@
   "actionTypes": {
     "capture-storage-snapshot": {
       "apiName": "capture-storage-snapshot",
-      "description": "Captures a point-in-time snapshot of the local storage state for persistence and recovery purposes.",
+      "description": "Captures the current device-local storage state into a snapshot record for persistence and recovery.",
       "displayName": "Capture Storage Snapshot",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "capturedAt": {
           "dataType": {
             "type": "timestamp"
@@ -109,21 +118,39 @@
             }
           }
         },
-        "isCorrupted": {
+        "isCorrupt": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsCorrupted",
+          "displayName": "IsCorrupt",
           "required": false,
           "typeClasses": []
         },
-        "snapshotSizeBytes": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SnapshotSizeBytes",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "snapshotPayload": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SnapshotPayload",
           "required": true,
           "typeClasses": []
         },
@@ -160,7 +187,7 @@
     },
     "create-shrine": {
       "apiName": "create-shrine",
-      "description": "Creates a new shrine with a custom or default weight distribution. If weights are empty, the standard distribution (大吉:16, 吉:35, 中吉:5, 小吉:4, 末吉:6, 凶:30, 大凶:4) is applied.",
+      "description": "Creates a new shrine with a name and optional custom fortune weights; defaults to standard weights if none provided.",
       "displayName": "Create Shrine",
       "operations": [
         {
@@ -169,6 +196,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -267,6 +303,24 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "shrineName": {
           "dataType": {
             "type": "string"
@@ -294,12 +348,12 @@
           "required": true,
           "typeClasses": []
         },
-        "weightDistribution": {
+        "weightsJson": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "WeightDistribution",
+          "displayName": "WeightsJson",
           "required": true,
           "typeClasses": []
         }
@@ -309,7 +363,7 @@
     },
     "draw-fortune": {
       "apiName": "draw-fortune",
-      "description": "Draws a fortune from a shrine using crypto.getRandomValues with rejection sampling to ensure uniform selection proportional to weights. Enforces one draw per person per shrine per",
+      "description": "Draws a fortune from a shrine using cryptographically secure random selection weighted by shrine entries; enforces one draw per shrine per day.",
       "displayName": "Draw Fortune",
       "operations": [
         {
@@ -318,6 +372,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -425,30 +488,39 @@
             }
           }
         },
-        "isTied": {
+        "isReset": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsTied",
-          "required": false,
-          "typeClasses": []
-        },
-        "personIdentifier": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PersonIdentifier",
+          "displayName": "IsReset",
           "required": true,
           "typeClasses": []
         },
-        "shrineId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ShrineId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resetAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResetAt",
           "required": false,
           "typeClasses": []
         },
@@ -476,8 +548,8 @@
     },
     "reset-fortune": {
       "apiName": "reset-fortune",
-      "description": "Marks a fortune record as tied (reset), releasing it so the person may draw again from the same shrine.",
-      "displayName": "Reset (Untie) Fortune",
+      "description": "Marks a fortune record as reset (tied off), allowing the user to draw again from the same shrine.",
+      "displayName": "Reset Fortune",
       "operations": [
         {
           "objectTypeApiName": "FortuneRecord",
@@ -485,6 +557,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -592,30 +673,39 @@
             }
           }
         },
-        "isTied": {
+        "isReset": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsTied",
-          "required": false,
-          "typeClasses": []
-        },
-        "personIdentifier": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PersonIdentifier",
+          "displayName": "IsReset",
           "required": true,
           "typeClasses": []
         },
-        "shrineId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ShrineId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resetAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResetAt",
           "required": false,
           "typeClasses": []
         },
@@ -643,7 +733,7 @@
     },
     "update-shrine-weights": {
       "apiName": "update-shrine-weights",
-      "description": "Updates the weight distribution of an existing shrine. Weights are provided as a JSON map of fortune labels to integer values.",
+      "description": "Updates the fortune weight distribution for an existing shrine.",
       "displayName": "Update Shrine Weights",
       "operations": [
         {
@@ -652,6 +742,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -750,6 +849,24 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "shrineName": {
           "dataType": {
             "type": "string"
@@ -777,12 +894,12 @@
           "required": true,
           "typeClasses": []
         },
-        "weightDistribution": {
+        "weightsJson": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "WeightDistribution",
+          "displayName": "WeightsJson",
           "required": true,
           "typeClasses": []
         }
@@ -793,117 +910,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-omikuji under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DrawSession": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -912,19 +1021,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "drawSessions",
-          "cardinality": "ONE",
-          "displayName": "drawSessions",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Shrine.shrine-has-draw-sessions.DrawSession",
-          "objectTypeApiName": "Shrine",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "drawSession",
+          "apiName": "fortuneRecords",
           "cardinality": "MANY",
-          "displayName": "drawSession",
-          "linkTypeRid": "ri.DrawSession.draw-session-produced-fortune.FortuneRecord",
+          "displayName": "fortuneRecords",
+          "linkTypeRid": "ri.DrawSession.draw-session-fortune-records.FortuneRecord",
           "objectTypeApiName": "FortuneRecord",
           "status": "ACTIVE"
         }
@@ -933,7 +1033,7 @@
         "aliases": [],
         "apiName": "DrawSession",
         "datasources": [],
-        "description": "Tracks a single fortune-drawing session including rejection sampling attempts and the final outcome.",
+        "description": "A session representing a single fortune-drawing event, enforcing one-draw-per-day semantics.",
         "displayName": "Draw Session",
         "icon": {
           "color": "#2D72D2",
@@ -943,24 +1043,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "attemptCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "AttemptCount",
-            "rid": "ri.DrawSession.attemptCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "completedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CompletedAt",
-            "rid": "ri.DrawSession.completedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DrawSession.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -973,6 +1061,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.DrawSession.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "drawCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "DrawCount",
+            "rid": "ri.DrawSession.drawCount",
             "status": {
               "type": "active"
             },
@@ -1027,12 +1127,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "shrineId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ShrineId",
-            "rid": "ri.DrawSession.shrineId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DrawSession.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DrawSession.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sessionDate": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SessionDate",
+            "rid": "ri.DrawSession.sessionDate",
             "status": {
               "type": "active"
             },
@@ -1045,18 +1169,6 @@
             },
             "displayName": "StartedAt",
             "rid": "ri.DrawSession.startedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "totalWeight": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "TotalWeight",
-            "rid": "ri.DrawSession.totalWeight",
             "status": {
               "type": "active"
             },
@@ -1097,7 +1209,7 @@
     "FortuneRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1106,20 +1218,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "fortuneRecords",
+          "apiName": "shrine",
           "cardinality": "ONE",
-          "displayName": "fortuneRecords",
+          "displayName": "shrine",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Shrine.shrine-has-fortune-records.FortuneRecord",
+          "linkTypeRid": "ri.Shrine.shrine-fortune-records.FortuneRecord",
           "objectTypeApiName": "Shrine",
           "status": "ACTIVE"
         },
         {
-          "apiName": "producedFortunes",
+          "apiName": "drawSession",
           "cardinality": "ONE",
-          "displayName": "producedFortunes",
+          "displayName": "drawSession",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DrawSession.draw-session-produced-fortune.FortuneRecord",
+          "linkTypeRid": "ri.DrawSession.draw-session-fortune-records.FortuneRecord",
           "objectTypeApiName": "DrawSession",
           "status": "ACTIVE"
         }
@@ -1128,8 +1240,8 @@
         "aliases": [],
         "apiName": "FortuneRecord",
         "datasources": [],
-        "description": "A single fortune draw result tied to a shrine and a person. Records are stored locally and persist until reset.",
-        "displayName": "Omikuji Result",
+        "description": "A single fortune draw result tied to a shrine and a draw session.",
+        "displayName": "Fortune Record",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1138,6 +1250,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FortuneRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1222,36 +1346,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isTied": {
+          "isReset": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsTied",
-            "rid": "ri.FortuneRecord.isTied",
+            "displayName": "IsReset",
+            "rid": "ri.FortuneRecord.isReset",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "personIdentifier": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PersonIdentifier",
-            "rid": "ri.FortuneRecord.personIdentifier",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FortuneRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "shrineId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ShrineId",
-            "rid": "ri.FortuneRecord.shrineId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FortuneRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resetAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ResetAt",
+            "rid": "ri.FortuneRecord.resetAt",
             "status": {
               "type": "active"
             },
@@ -1292,7 +1428,7 @@
     "FortuneWeightEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1301,11 +1437,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "weightEntries",
+          "apiName": "shrine",
           "cardinality": "ONE",
-          "displayName": "weightEntries",
+          "displayName": "shrine",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Shrine.shrine-has-weight-entries.FortuneWeightEntry",
+          "linkTypeRid": "ri.Shrine.shrine-weight-entries.FortuneWeightEntry",
           "objectTypeApiName": "Shrine",
           "status": "ACTIVE"
         }
@@ -1314,7 +1450,7 @@
         "aliases": [],
         "apiName": "FortuneWeightEntry",
         "datasources": [],
-        "description": "A single weight entry within a shrine's distribution, mapping a fortune label to its probability weight.",
+        "description": "A single weight entry mapping a fortune label to its probability weight within a shrine.",
         "displayName": "Fortune Weight Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1324,6 +1460,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FortuneWeightEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1396,12 +1544,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "shrineId": {
+          "isDefault": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsDefault",
+            "rid": "ri.FortuneWeightEntry.isDefault",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ShrineId",
-            "rid": "ri.FortuneWeightEntry.shrineId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FortuneWeightEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FortuneWeightEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1454,7 +1626,7 @@
     "LocalStorageSnapshot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1463,10 +1635,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "storageSnapshot",
+          "apiName": "shrineRecords",
           "cardinality": "MANY",
-          "displayName": "storageSnapshot",
-          "linkTypeRid": "ri.LocalStorageSnapshot.storage-snapshot-covers-shrines.Shrine",
+          "displayName": "shrineRecords",
+          "linkTypeRid": "ri.LocalStorageSnapshot.snapshot-shrine-records.Shrine",
           "objectTypeApiName": "Shrine",
           "status": "ACTIVE"
         }
@@ -1475,7 +1647,7 @@
         "aliases": [],
         "apiName": "LocalStorageSnapshot",
         "datasources": [],
-        "description": "A point-in-time snapshot of the local storage state under key itonami.omikuji.v1, used for persistence and recovery.",
+        "description": "A point-in-time capture of the device-local storage state used for persistence and recovery.",
         "displayName": "Local Storage Snapshot",
         "icon": {
           "color": "#2D72D2",
@@ -1485,6 +1657,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LocalStorageSnapshot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "capturedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1557,24 +1741,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCorrupted": {
+          "isCorrupt": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsCorrupted",
-            "rid": "ri.LocalStorageSnapshot.isCorrupted",
+            "displayName": "IsCorrupt",
+            "rid": "ri.LocalStorageSnapshot.isCorrupt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "snapshotSizeBytes": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SnapshotSizeBytes",
-            "rid": "ri.LocalStorageSnapshot.snapshotSizeBytes",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LocalStorageSnapshot.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LocalStorageSnapshot.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "snapshotPayload": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SnapshotPayload",
+            "rid": "ri.LocalStorageSnapshot.snapshotPayload",
             "status": {
               "type": "active"
             },
@@ -1627,7 +1835,7 @@
     "Shrine": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1636,36 +1844,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "shrine",
+          "apiName": "fortuneRecords",
           "cardinality": "MANY",
-          "displayName": "shrine",
-          "linkTypeRid": "ri.Shrine.shrine-has-fortune-records.FortuneRecord",
+          "displayName": "fortuneRecords",
+          "linkTypeRid": "ri.Shrine.shrine-fortune-records.FortuneRecord",
           "objectTypeApiName": "FortuneRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "shrineViaShrineHasWeightEntries",
+          "apiName": "weightEntries",
           "cardinality": "MANY",
-          "displayName": "shrineViaShrineHasWeightEntries",
-          "linkTypeRid": "ri.Shrine.shrine-has-weight-entries.FortuneWeightEntry",
+          "displayName": "weightEntries",
+          "linkTypeRid": "ri.Shrine.shrine-weight-entries.FortuneWeightEntry",
           "objectTypeApiName": "FortuneWeightEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "shrineViaShrineHasDrawSessions",
-          "cardinality": "MANY",
-          "displayName": "shrineViaShrineHasDrawSessions",
-          "linkTypeRid": "ri.Shrine.shrine-has-draw-sessions.DrawSession",
-          "objectTypeApiName": "DrawSession",
+          "apiName": "snapshot",
+          "cardinality": "ONE",
+          "displayName": "snapshot",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.LocalStorageSnapshot.snapshot-shrine-records.Shrine",
+          "objectTypeApiName": "LocalStorageSnapshot",
           "status": "ACTIVE"
         },
         {
-          "apiName": "coveredShrines",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "coveredShrines",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.LocalStorageSnapshot.storage-snapshot-covers-shrines.Shrine",
-          "objectTypeApiName": "LocalStorageSnapshot",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.omikuji-shrine-fortune-to-repository-anchor.Shrine",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.omikuji-shrine-fortune-to-canonical-parent.Shrine",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1673,8 +1891,8 @@
         "aliases": [],
         "apiName": "Shrine",
         "datasources": [],
-        "description": "A shrine entity that defines a weighted distribution of fortune outcomes. Each shrine can be customized with its own probability weights.",
-        "displayName": "Jinja (Shrine)",
+        "description": "A shrine that holds a set of fortune weights and serves as the origin of drawn fortunes.",
+        "displayName": "Shrine",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1683,6 +1901,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Shrine.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1755,6 +1985,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Shrine.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Shrine.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "shrineName": {
             "dataType": {
               "type": "string"
@@ -1791,12 +2045,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "weightDistribution": {
+          "weightsJson": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "WeightDistribution",
-            "rid": "ri.Shrine.weightDistribution",
+            "displayName": "WeightsJson",
+            "rid": "ri.Shrine.weightsJson",
             "status": {
               "type": "active"
             },
@@ -1809,54 +2063,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "omikujiShrineFortuneGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "omikujiShrineFortuneGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.omikuji-shrine-fortune-to-repository-anchor.Shrine",
+          "objectTypeApiName": "Shrine",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "omikujiShrineFortuneDomainItems",
+          "cardinality": "MANY",
+          "displayName": "omikujiShrineFortuneDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.omikuji-shrine-fortune-to-canonical-parent.Shrine",
+          "objectTypeApiName": "Shrine",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOmikuji",
-    "description": "Domain ontology for a local-only shrine fortune-drawing application where users create shrines with weighted outcome distributions, draw fortunes, and reset (untie) them.",
-    "displayName": "Omikuji Shrine Fortune Ontology",
+    "description": "Ontology for a local-only shrine fortune-drawing application where users create shrines with weighted outcomes, draw fortunes, and reset (tie) results.",
+    "displayName": "Omikuji Shrine Fortune",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-omikuji-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

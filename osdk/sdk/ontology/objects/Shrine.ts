@@ -3,8 +3,9 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FortuneRecord } from './FortuneRecord.js';
 import type { FortuneWeightEntry } from './FortuneWeightEntry.js';
-import type { DrawSession } from './DrawSession.js';
 import type { LocalStorageSnapshot } from './LocalStorageSnapshot.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,25 +21,35 @@ import type {
 
 export namespace Shrine {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'shrineName'
     | 'updatedAt'
     | 'validationDigest'
-    | 'weightDistribution';
+    | 'weightsJson';
 
   export interface Links {
-    readonly coveredShrines: $SingleLinkAccessor<LocalStorageSnapshot>;
-    readonly shrine: FortuneRecord.ObjectSet;
-    readonly shrineViaShrineHasDrawSessions: DrawSession.ObjectSet;
-    readonly shrineViaShrineHasWeightEntries: FortuneWeightEntry.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly fortuneRecords: FortuneRecord.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly snapshot: $SingleLinkAccessor<LocalStorageSnapshot>;
+    readonly weightEntries: FortuneWeightEntry.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,6 +89,18 @@ export namespace Shrine {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ShrineName'
      */
     readonly shrineName: $PropType['string'] | undefined;
@@ -96,9 +119,9 @@ export namespace Shrine {
     /**
      *   property status: active
      *
-     *   display name: 'WeightDistribution'
+     *   display name: 'WeightsJson'
      */
-    readonly weightDistribution: $PropType['string'] | undefined;
+    readonly weightsJson: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -129,8 +152,8 @@ export interface Shrine extends $ObjectTypeDefinition {
     strictProps: Shrine.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Shrine';
-    description: 'A shrine entity that defines a weighted distribution of fortune outcomes. Each shrine can be customized with its own probability weights.';
-    displayName: 'Jinja (Shrine)';
+    description: 'A shrine that holds a set of fortune weights and serves as the origin of drawn fortunes.';
+    displayName: 'Shrine';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -138,21 +161,28 @@ export interface Shrine extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredShrines: $ObjectMetadata.Link<LocalStorageSnapshot, false>;
-      shrine: $ObjectMetadata.Link<FortuneRecord, true>;
-      shrineViaShrineHasDrawSessions: $ObjectMetadata.Link<DrawSession, true>;
-      shrineViaShrineHasWeightEntries: $ObjectMetadata.Link<FortuneWeightEntry, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      fortuneRecords: $ObjectMetadata.Link<FortuneRecord, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      snapshot: $ObjectMetadata.Link<LocalStorageSnapshot, false>;
+      weightEntries: $ObjectMetadata.Link<FortuneWeightEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -192,6 +222,18 @@ export interface Shrine extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ShrineName'
        */
       shrineName: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,9 +252,9 @@ export interface Shrine extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WeightDistribution'
+       *   display name: 'WeightsJson'
        */
-      weightDistribution: $PropertyDef<'string', 'nullable', 'single'>;
+      weightsJson: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.Shrine';
     status: 'ACTIVE';

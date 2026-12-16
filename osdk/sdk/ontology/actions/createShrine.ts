@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace createShrine {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,6 +53,18 @@ export namespace createShrine {
       nullable: false;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     shrineName: {
       displayName: 'ShrineName';
       multiplicity: false;
@@ -65,8 +83,8 @@ export namespace createShrine {
       nullable: false;
       type: 'string';
     };
-    weightDistribution: {
-      displayName: 'WeightDistribution';
+    weightsJson: {
+      displayName: 'WeightsJson';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -74,9 +92,11 @@ export namespace createShrine {
   };
 
   /**
-   * Creates a new shrine with a custom or default weight distribution. If weights are empty, the standard distribution (大吉:16, 吉:35, 中吉:5, 小吉:4, 末吉:6, 凶:30, 大凶:4) is applied.
+   * Creates a new shrine with a name and optional custom fortune weights; defaults to standard weights if none provided.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -89,19 +109,23 @@ export namespace createShrine {
 
     readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly shrineName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly weightDistribution: ActionParam.PrimitiveType<'string'>;
+    readonly weightsJson: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new shrine with a custom or default weight distribution. If weights are empty, the standard distribution (大吉:16, 吉:35, 中吉:5, 小吉:4, 末吉:6, 凶:30, 大凶:4) is applied.
+     * Creates a new shrine with a name and optional custom fortune weights; defaults to standard weights if none provided.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: createShrine.Params,
@@ -116,27 +140,30 @@ export namespace createShrine {
 }
 
 /**
- * Creates a new shrine with a custom or default weight distribution. If weights are empty, the standard distribution (大吉:16, 吉:35, 中吉:5, 小吉:4, 末吉:6, 凶:30, 大凶:4) is applied.
+ * Creates a new shrine with a name and optional custom fortune weights; defaults to standard weights if none provided.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} shrineName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} weightDistribution
+ * @param {ActionParam.PrimitiveType<"string">} weightsJson
  */
 export interface createShrine extends ActionDefinition<createShrine.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'createShrine';
-    description: 'Creates a new shrine with a custom or default weight distribution. If weights are empty, the standard distribution (大吉:16, 吉:35, 中吉:5, 小吉:4, 末吉:6, 凶:30, 大凶:4) is applied.';
+    description: 'Creates a new shrine with a name and optional custom fortune weights; defaults to standard weights if none provided.';
     displayName: 'Create Shrine';
     modifiedEntities: {
       Shrine: {

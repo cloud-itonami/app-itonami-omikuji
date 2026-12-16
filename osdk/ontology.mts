@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,72 +34,116 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-omikuji under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
 export const objShrine = defineObject({
   apiName: "Shrine",
-  displayName: "Jinja (Shrine)",
-  pluralDisplayName: "Jinja (Shrine)s",
-  description: "A shrine entity that defines a weighted distribution of fortune outcomes. Each shrine can be customized with its own probability weights.",
+  displayName: "Shrine",
+  pluralDisplayName: "Shrines",
+  description: "A shrine that holds a set of fortune weights and serves as the origin of drawn fortunes.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     shrineName: str(),
-    weightDistribution: str(),
+    weightsJson: str(),
     isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -104,45 +151,25 @@ export const objShrine = defineObject({
 
 export const objFortuneRecord = defineObject({
   apiName: "FortuneRecord",
-  displayName: "Omikuji Result",
-  pluralDisplayName: "Omikuji Results",
-  description: "A single fortune draw result tied to a shrine and a person. Records are stored locally and persist until reset.",
+  displayName: "Fortune Record",
+  pluralDisplayName: "Fortune Records",
+  description: "A single fortune draw result tied to a shrine and a draw session.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     fortuneLabel: str(),
-    personIdentifier: str(),
     drawnAt: ts(),
-    isTied: bool(),
-    shrineId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFortuneWeightEntry = defineObject({
-  apiName: "FortuneWeightEntry",
-  displayName: "Fortune Weight Entry",
-  pluralDisplayName: "Fortune Weight Entrys",
-  description: "A single weight entry within a shrine's distribution, mapping a fortune label to its probability weight.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    fortuneLabel: str(),
-    weightValue: int(),
-    shrineId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isReset: bool(),
+    resetAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -152,21 +179,47 @@ export const objDrawSession = defineObject({
   apiName: "DrawSession",
   displayName: "Draw Session",
   pluralDisplayName: "Draw Sessions",
-  description: "Tracks a single fortune-drawing session including rejection sampling attempts and the final outcome.",
+  description: "A session representing a single fortune-drawing event, enforcing one-draw-per-day semantics.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    attemptCount: int(),
-    totalWeight: int(),
+    sessionDate: str(),
+    drawCount: int(),
     startedAt: ts(),
-    completedAt: ts(),
-    shrineId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objFortuneWeightEntry = defineObject({
+  apiName: "FortuneWeightEntry",
+  displayName: "Fortune Weight Entry",
+  pluralDisplayName: "Fortune Weight Entrys",
+  description: "A single weight entry mapping a fortune label to its probability weight within a shrine.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    fortuneLabel: str(),
+    weightValue: int(),
+    isDefault: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,38 +229,32 @@ export const objLocalStorageSnapshot = defineObject({
   apiName: "LocalStorageSnapshot",
   displayName: "Local Storage Snapshot",
   pluralDisplayName: "Local Storage Snapshots",
-  description: "A point-in-time snapshot of the local storage state under key itonami.omikuji.v1, used for persistence and recovery.",
+  description: "A point-in-time capture of the device-local storage state used for persistence and recovery.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     storageKey: str(),
-    snapshotSizeBytes: int(),
+    snapshotPayload: str(),
     capturedAt: ts(),
-    isCorrupted: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isCorrupt: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkShrineHasFortuneRecords = defineLink({
-  apiName: "shrineHasFortuneRecords",
+export const linkShrineFortuneRecords = defineLink({
+  apiName: "shrineFortuneRecords",
   one: {
     object: objShrine,
-    metadata: {
-      apiName: "shrine",
-      displayName: "shrine",
-      pluralDisplayName: "shrine",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objFortuneRecord,
     metadata: {
       apiName: "fortuneRecords",
       displayName: "fortuneRecords",
@@ -215,22 +262,22 @@ export const linkShrineHasFortuneRecords = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkShrineHasWeightEntries = defineLink({
-  apiName: "shrineHasWeightEntries",
-  one: {
-    object: objShrine,
+  toMany: {
+    object: objFortuneRecord,
     metadata: {
-      apiName: "shrineViaShrineHasWeightEntries",
-      displayName: "shrineViaShrineHasWeightEntries",
-      pluralDisplayName: "shrineViaShrineHasWeightEntries",
+      apiName: "shrine",
+      displayName: "shrine",
+      pluralDisplayName: "shrine",
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objFortuneWeightEntry,
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkShrineWeightEntries = defineLink({
+  apiName: "shrineWeightEntries",
+  one: {
+    object: objShrine,
     metadata: {
       apiName: "weightEntries",
       displayName: "weightEntries",
@@ -238,36 +285,31 @@ export const linkShrineHasWeightEntries = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objFortuneWeightEntry,
+    metadata: {
+      apiName: "shrine",
+      displayName: "shrine",
+      pluralDisplayName: "shrine",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkShrineHasDrawSessions = defineLink({
-  apiName: "shrineHasDrawSessions",
+export const linkDrawSessionFortuneRecords = defineLink({
+  apiName: "drawSessionFortuneRecords",
   one: {
-    object: objShrine,
+    object: objDrawSession,
     metadata: {
-      apiName: "shrineViaShrineHasDrawSessions",
-      displayName: "shrineViaShrineHasDrawSessions",
-      pluralDisplayName: "shrineViaShrineHasDrawSessions",
+      apiName: "fortuneRecords",
+      displayName: "fortuneRecords",
+      pluralDisplayName: "fortuneRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDrawSession,
-    metadata: {
-      apiName: "drawSessions",
-      displayName: "drawSessions",
-      pluralDisplayName: "drawSessions",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDrawSessionProducedFortune = defineLink({
-  apiName: "drawSessionProducedFortune",
-  one: {
-    object: objDrawSession,
+    object: objFortuneRecord,
     metadata: {
       apiName: "drawSession",
       displayName: "drawSession",
@@ -275,51 +317,88 @@ export const linkDrawSessionProducedFortune = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objFortuneRecord,
-    metadata: {
-      apiName: "producedFortunes",
-      displayName: "producedFortunes",
-      pluralDisplayName: "producedFortunes",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkStorageSnapshotCoversShrines = defineLink({
-  apiName: "storageSnapshotCoversShrines",
+export const linkSnapshotShrineRecords = defineLink({
+  apiName: "snapshotShrineRecords",
   one: {
     object: objLocalStorageSnapshot,
     metadata: {
-      apiName: "storageSnapshot",
-      displayName: "storageSnapshot",
-      pluralDisplayName: "storageSnapshot",
+      apiName: "shrineRecords",
+      displayName: "shrineRecords",
+      pluralDisplayName: "shrineRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objShrine,
     metadata: {
-      apiName: "coveredShrines",
-      displayName: "coveredShrines",
-      pluralDisplayName: "coveredShrines",
+      apiName: "snapshot",
+      displayName: "snapshot",
+      pluralDisplayName: "snapshot",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "omikujiShrineFortuneToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "omikujiShrineFortuneGovernedRecords",
+      displayName: "omikujiShrineFortuneGovernedRecords",
+      pluralDisplayName: "omikujiShrineFortuneGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objShrine,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "omikujiShrineFortuneToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "omikujiShrineFortuneDomainItems",
+      displayName: "omikujiShrineFortuneDomainItems",
+      pluralDisplayName: "omikujiShrineFortuneDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objShrine,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionCreateShrine = defineCreateObjectAction({
   objectType: objShrine,
   apiName: "create-shrine",
   displayName: "Create Shrine",
-  description: "Creates a new shrine with a custom or default weight distribution. If weights are empty, the standard distribution (大吉:16, 吉:35, 中吉:5, 小吉:4, 末吉:6, 凶:30, 大凶:4) is applied.",
+  description: "Creates a new shrine with a name and optional custom fortune weights; defaults to standard weights if none provided.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     shrineName: reqStr(),
-    weightDistribution: reqStr(),
+    weightsJson: reqStr(),
     isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -333,12 +412,12 @@ export const actionUpdateShrineWeights = defineCreateObjectAction({
   objectType: objShrine,
   apiName: "update-shrine-weights",
   displayName: "Update Shrine Weights",
-  description: "Updates the weight distribution of an existing shrine. Weights are provided as a JSON map of fortune labels to integer values.",
+  description: "Updates the fortune weight distribution for an existing shrine.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     shrineName: reqStr(),
-    weightDistribution: reqStr(),
+    weightsJson: reqStr(),
     isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -352,13 +431,13 @@ export const actionDrawFortune = defineCreateObjectAction({
   objectType: objFortuneRecord,
   apiName: "draw-fortune",
   displayName: "Draw Fortune",
-  description: "Draws a fortune from a shrine using crypto.getRandomValues with rejection sampling to ensure uniform selection proportional to weights. Enforces one draw per person per shrine per",
+  description: "Draws a fortune from a shrine using cryptographically secure random selection weighted by shrine entries; enforces one draw per shrine per day.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     fortuneLabel: reqStr(),
-    personIdentifier: reqStr(),
     drawnAt: reqTs(),
+    isReset: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -370,14 +449,14 @@ export const actionDrawFortune = defineCreateObjectAction({
 export const actionResetFortune = defineCreateObjectAction({
   objectType: objFortuneRecord,
   apiName: "reset-fortune",
-  displayName: "Reset (Untie) Fortune",
-  description: "Marks a fortune record as tied (reset), releasing it so the person may draw again from the same shrine.",
+  displayName: "Reset Fortune",
+  description: "Marks a fortune record as reset (tied off), allowing the user to draw again from the same shrine.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     fortuneLabel: reqStr(),
-    personIdentifier: reqStr(),
     drawnAt: reqTs(),
+    isReset: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -390,12 +469,12 @@ export const actionCaptureStorageSnapshot = defineCreateObjectAction({
   objectType: objLocalStorageSnapshot,
   apiName: "capture-storage-snapshot",
   displayName: "Capture Storage Snapshot",
-  description: "Captures a point-in-time snapshot of the local storage state for persistence and recovery purposes.",
+  description: "Captures the current device-local storage state into a snapshot record for persistence and recovery.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     storageKey: reqStr(),
-    snapshotSizeBytes: reqInt(),
+    snapshotPayload: reqStr(),
     capturedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),

@@ -18,6 +18,7 @@ import type {
 
 export namespace FortuneRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'drawnAt'
     | 'egressPermitted'
@@ -25,18 +26,25 @@ export namespace FortuneRecord {
     | 'executionMode'
     | 'fortuneLabel'
     | 'governanceStatus'
-    | 'isTied'
-    | 'personIdentifier'
-    | 'shrineId'
+    | 'isReset'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resetAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly fortuneRecords: $SingleLinkAccessor<Shrine>;
-    readonly producedFortunes: $SingleLinkAccessor<DrawSession>;
+    readonly drawSession: $SingleLinkAccessor<DrawSession>;
+    readonly shrine: $SingleLinkAccessor<Shrine>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +90,27 @@ export namespace FortuneRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsTied'
+     *   display name: 'IsReset'
      */
-    readonly isTied: $PropType['boolean'] | undefined;
+    readonly isReset: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PersonIdentifier'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly personIdentifier: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ShrineId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly shrineId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResetAt'
+     */
+    readonly resetAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +153,8 @@ export interface FortuneRecord extends $ObjectTypeDefinition {
     strictProps: FortuneRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FortuneRecord';
-    description: 'A single fortune draw result tied to a shrine and a person. Records are stored locally and persist until reset.';
-    displayName: 'Omikuji Result';
+    description: 'A single fortune draw result tied to a shrine and a draw session.';
+    displayName: 'Fortune Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,19 +162,25 @@ export interface FortuneRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      fortuneRecords: $ObjectMetadata.Link<Shrine, false>;
-      producedFortunes: $ObjectMetadata.Link<DrawSession, false>;
+      drawSession: $ObjectMetadata.Link<DrawSession, false>;
+      shrine: $ObjectMetadata.Link<Shrine, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +226,27 @@ export interface FortuneRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsTied'
+       *   display name: 'IsReset'
        */
-      isTied: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isReset: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PersonIdentifier'
+       *   display name: 'OntologyVerificationState'
        */
-      personIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ShrineId'
+       *   display name: 'RepositoryAnchorId'
        */
-      shrineId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResetAt'
+       */
+      resetAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
