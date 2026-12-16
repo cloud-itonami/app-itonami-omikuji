@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace resetFortune {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,23 +59,29 @@ export namespace resetFortune {
       nullable: false;
       type: 'string';
     };
-    isTied: {
-      displayName: 'IsTied';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    personIdentifier: {
-      displayName: 'PersonIdentifier';
+    isReset: {
+      displayName: 'IsReset';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'boolean';
     };
-    shrineId: {
-      displayName: 'ShrineId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resetAt: {
+      displayName: 'ResetAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +98,11 @@ export namespace resetFortune {
   };
 
   /**
-   * Marks a fortune record as tied (reset), releasing it so the person may draw again from the same shrine.
+   * Marks a fortune record as reset (tied off), allowing the user to draw again from the same shrine.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly drawnAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -103,11 +117,13 @@ export namespace resetFortune {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isTied?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isReset: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly personIdentifier: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly shrineId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resetAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace resetFortune {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a fortune record as tied (reset), releasing it so the person may draw again from the same shrine.
+     * Marks a fortune record as reset (tied off), allowing the user to draw again from the same shrine.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: resetFortune.Params,
@@ -132,12 +148,13 @@ export namespace resetFortune {
 }
 
 /**
- * Marks a fortune record as tied (reset), releasing it so the person may draw again from the same shrine.
+ * Marks a fortune record as reset (tied off), allowing the user to draw again from the same shrine.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} drawnAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -145,17 +162,18 @@ export namespace resetFortune {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} fortuneLabel
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isTied]
- * @param {ActionParam.PrimitiveType<"string">} personIdentifier
- * @param {ActionParam.PrimitiveType<"string">} [shrineId]
+ * @param {ActionParam.PrimitiveType<"boolean">} isReset
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [resetAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface resetFortune extends ActionDefinition<resetFortune.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'resetFortune';
-    description: 'Marks a fortune record as tied (reset), releasing it so the person may draw again from the same shrine.';
-    displayName: 'Reset (Untie) Fortune';
+    description: 'Marks a fortune record as reset (tied off), allowing the user to draw again from the same shrine.';
+    displayName: 'Reset Fortune';
     modifiedEntities: {
       FortuneRecord: {
         created: true;

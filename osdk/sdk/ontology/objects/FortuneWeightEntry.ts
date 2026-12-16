@@ -17,22 +17,31 @@ import type {
 
 export namespace FortuneWeightEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'fortuneLabel'
     | 'governanceStatus'
-    | 'shrineId'
+    | 'isDefault'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'weightValue';
 
   export interface Links {
-    readonly weightEntries: $SingleLinkAccessor<Shrine>;
+    readonly shrine: $SingleLinkAccessor<Shrine>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,9 +81,21 @@ export namespace FortuneWeightEntry {
     /**
      *   property status: active
      *
-     *   display name: 'ShrineId'
+     *   display name: 'IsDefault'
      */
-    readonly shrineId: $PropType['string'] | undefined;
+    readonly isDefault: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +144,7 @@ export interface FortuneWeightEntry extends $ObjectTypeDefinition {
     strictProps: FortuneWeightEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FortuneWeightEntry';
-    description: "A single weight entry within a shrine's distribution, mapping a fortune label to its probability weight.";
+    description: 'A single weight entry mapping a fortune label to its probability weight within a shrine.';
     displayName: 'Fortune Weight Entry';
     icon: {
       type: 'blueprint';
@@ -132,18 +153,24 @@ export interface FortuneWeightEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      weightEntries: $ObjectMetadata.Link<Shrine, false>;
+      shrine: $ObjectMetadata.Link<Shrine, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,9 +210,21 @@ export interface FortuneWeightEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ShrineId'
+       *   display name: 'IsDefault'
        */
-      shrineId: $PropertyDef<'string', 'nullable', 'single'>;
+      isDefault: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

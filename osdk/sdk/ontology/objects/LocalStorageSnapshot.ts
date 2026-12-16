@@ -17,23 +17,32 @@ import type {
 
 export namespace LocalStorageSnapshot {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'capturedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCorrupted'
-    | 'snapshotSizeBytes'
+    | 'isCorrupt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'snapshotPayload'
     | 'storageKey'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly storageSnapshot: Shrine.ObjectSet;
+    readonly shrineRecords: Shrine.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +82,27 @@ export namespace LocalStorageSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'IsCorrupted'
+     *   display name: 'IsCorrupt'
      */
-    readonly isCorrupted: $PropType['boolean'] | undefined;
+    readonly isCorrupt: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotSizeBytes'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly snapshotSizeBytes: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotPayload'
+     */
+    readonly snapshotPayload: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface LocalStorageSnapshot extends $ObjectTypeDefinition {
     strictProps: LocalStorageSnapshot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LocalStorageSnapshot';
-    description: 'A point-in-time snapshot of the local storage state under key itonami.omikuji.v1, used for persistence and recovery.';
+    description: 'A point-in-time capture of the device-local storage state used for persistence and recovery.';
     displayName: 'Local Storage Snapshot';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface LocalStorageSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      storageSnapshot: $ObjectMetadata.Link<Shrine, true>;
+      shrineRecords: $ObjectMetadata.Link<Shrine, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +217,27 @@ export interface LocalStorageSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCorrupted'
+       *   display name: 'IsCorrupt'
        */
-      isCorrupted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCorrupt: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotSizeBytes'
+       *   display name: 'OntologyVerificationState'
        */
-      snapshotSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotPayload'
+       */
+      snapshotPayload: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

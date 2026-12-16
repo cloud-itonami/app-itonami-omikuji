@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { Shrine } from './Shrine.js';
 import type { FortuneRecord } from './FortuneRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,43 +17,43 @@ import type {
 
 export namespace DrawSession {
   export type PropertyKeys =
-    | 'attemptCount'
-    | 'completedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'drawCount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'shrineId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sessionDate'
     | 'startedAt'
-    | 'totalWeight'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly drawSession: FortuneRecord.ObjectSet;
-    readonly drawSessions: $SingleLinkAccessor<Shrine>;
+    readonly fortuneRecords: FortuneRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AttemptCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly attemptCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CompletedAt'
-     */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DrawCount'
+     */
+    readonly drawCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +81,27 @@ export namespace DrawSession {
     /**
      *   property status: active
      *
-     *   display name: 'ShrineId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly shrineId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SessionDate'
+     */
+    readonly sessionDate: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'StartedAt'
      */
     readonly startedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalWeight'
-     */
-    readonly totalWeight: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +144,7 @@ export interface DrawSession extends $ObjectTypeDefinition {
     strictProps: DrawSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DrawSession';
-    description: 'Tracks a single fortune-drawing session including rejection sampling attempts and the final outcome.';
+    description: 'A session representing a single fortune-drawing event, enforcing one-draw-per-day semantics.';
     displayName: 'Draw Session';
     icon: {
       type: 'blueprint';
@@ -148,14 +153,13 @@ export interface DrawSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      drawSession: $ObjectMetadata.Link<FortuneRecord, true>;
-      drawSessions: $ObjectMetadata.Link<Shrine, false>;
+      fortuneRecords: $ObjectMetadata.Link<FortuneRecord, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,21 +168,21 @@ export interface DrawSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttemptCount'
+       *   display name: 'CanonicalTargetId'
        */
-      attemptCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CompletedAt'
-       */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DrawCount'
+       */
+      drawCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +210,27 @@ export interface DrawSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ShrineId'
+       *   display name: 'OntologyVerificationState'
        */
-      shrineId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SessionDate'
+       */
+      sessionDate: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'StartedAt'
        */
       startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalWeight'
-       */
-      totalWeight: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

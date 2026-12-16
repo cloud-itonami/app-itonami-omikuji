@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureStorageSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     capturedAt: {
       displayName: 'CapturedAt';
       multiplicity: false;
@@ -47,17 +53,29 @@ export namespace captureStorageSnapshot {
       nullable: false;
       type: 'string';
     };
-    isCorrupted: {
-      displayName: 'IsCorrupted';
+    isCorrupt: {
+      displayName: 'IsCorrupt';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    snapshotSizeBytes: {
-      displayName: 'SnapshotSizeBytes';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotPayload: {
+      displayName: 'SnapshotPayload';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     storageKey: {
       displayName: 'StorageKey';
@@ -80,9 +98,11 @@ export namespace captureStorageSnapshot {
   };
 
   /**
-   * Captures a point-in-time snapshot of the local storage state for persistence and recovery purposes.
+   * Captures the current device-local storage state into a snapshot record for persistence and recovery.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly capturedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -95,9 +115,13 @@ export namespace captureStorageSnapshot {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isCorrupted?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCorrupt?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly snapshotSizeBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly snapshotPayload: ActionParam.PrimitiveType<'string'>;
 
     readonly storageKey: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +133,7 @@ export namespace captureStorageSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Captures a point-in-time snapshot of the local storage state for persistence and recovery purposes.
+     * Captures the current device-local storage state into a snapshot record for persistence and recovery.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureStorageSnapshot.Params,
@@ -124,20 +148,23 @@ export namespace captureStorageSnapshot {
 }
 
 /**
- * Captures a point-in-time snapshot of the local storage state for persistence and recovery purposes.
+ * Captures the current device-local storage state into a snapshot record for persistence and recovery.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} capturedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isCorrupted]
- * @param {ActionParam.PrimitiveType<"integer">} snapshotSizeBytes
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCorrupt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} snapshotPayload
  * @param {ActionParam.PrimitiveType<"string">} storageKey
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -145,7 +172,7 @@ export namespace captureStorageSnapshot {
 export interface captureStorageSnapshot extends ActionDefinition<captureStorageSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureStorageSnapshot';
-    description: 'Captures a point-in-time snapshot of the local storage state for persistence and recovery purposes.';
+    description: 'Captures the current device-local storage state into a snapshot record for persistence and recovery.';
     displayName: 'Capture Storage Snapshot';
     modifiedEntities: {
       LocalStorageSnapshot: {

@@ -6,103 +6,117 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-omikuji")
   (:iri-base "https://itonami.cloud/ns/omikuji-shrine-fortune#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :omikuji-shrine-fortune/Shrine
     (:extends [:kotoba/Resource])
-    (:implements [:omikuji-shrine-fortune/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :omikuji-shrine-fortune/entityId)
-    (:required [:omikuji-shrine-fortune/entityId :omikuji-shrine-fortune/shrineName :omikuji-shrine-fortune/weightDistribution :omikuji-shrine-fortune/isActive])
-    (:invariant "A Shrine must have at least one FortuneWeightEntry with a positive weightValue, and the sum of all weightValues must be greater than zero.")
-    (:meaning "Ensures shrine weight distributions are valid and non-empty after creation or update."))
+    (:required [:omikuji-shrine-fortune/entityId :omikuji-shrine-fortune/shrineName :omikuji-shrine-fortune/weightsJson :omikuji-shrine-fortune/isActive])
+    (:invariant "A shrine must always have at least one active weight entry and its total weight must be greater than zero.")
+    (:meaning "Governs shrine lifecycle and weight integrity"))
 
   (class :omikuji-shrine-fortune/FortuneRecord
     (:extends [:kotoba/Resource])
-    (:implements [:omikuji-shrine-fortune/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :omikuji-shrine-fortune/entityId)
-    (:required [:omikuji-shrine-fortune/entityId :omikuji-shrine-fortune/fortuneLabel :omikuji-shrine-fortune/personIdentifier :omikuji-shrine-fortune/drawnAt :omikuji-shrine-fortune/isTied :omikuji-shrine-fortune/shrineId])
-    (:invariant "For any given personIdentifier and shrineId, at most one non-tied FortuneRecord may exist with drawnAt within the same calendar day.")
-    (:meaning "Enforces the one-draw-per-person-per-shrine-per-day constraint."))
-
-  (class :omikuji-shrine-fortune/FortuneWeightEntry
-    (:extends [:kotoba/Resource])
-    (:implements [:omikuji-shrine-fortune/DomainGovernedArtifact])
-    (:primary-key :omikuji-shrine-fortune/entityId)
-    (:required [:omikuji-shrine-fortune/entityId :omikuji-shrine-fortune/fortuneLabel :omikuji-shrine-fortune/weightValue :omikuji-shrine-fortune/shrineId])
-    (:invariant "A FortuneRecord transitions from isTied=false to isTied=true exactly once; once tied, it cannot be untied again.")
-    (:meaning "Manages the lifecycle of a fortune record from draw to tie (reset)."))
+    (:required [:omikuji-shrine-fortune/entityId :omikuji-shrine-fortune/fortuneLabel :omikuji-shrine-fortune/drawnAt :omikuji-shrine-fortune/isReset :omikuji-shrine-fortune/resetAt])
+    (:invariant "A draw is only permitted when no non-reset fortune record exists for the shrine on the current session date.")
+    (:meaning "Controls fortune draw eligibility"))
 
   (class :omikuji-shrine-fortune/DrawSession
     (:extends [:kotoba/Resource])
-    (:implements [:omikuji-shrine-fortune/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :omikuji-shrine-fortune/entityId)
-    (:required [:omikuji-shrine-fortune/entityId :omikuji-shrine-fortune/attemptCount :omikuji-shrine-fortune/totalWeight :omikuji-shrine-fortune/startedAt :omikuji-shrine-fortune/completedAt :omikuji-shrine-fortune/shrineId])
-    (:invariant "A completed DrawSession must have attemptCount >= 1, totalWeight > 0, and completedAt must be after startedAt.")
-    (:meaning "Guarantees that a draw session records the actual sampling state."))
+    (:required [:omikuji-shrine-fortune/entityId :omikuji-shrine-fortune/sessionDate :omikuji-shrine-fortune/drawCount :omikuji-shrine-fortune/startedAt])
+    (:invariant "A fortune record can only be reset once and only if it has not already been reset.")
+    (:meaning "Enforces reset semantics"))
+
+  (class :omikuji-shrine-fortune/FortuneWeightEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :omikuji-shrine-fortune/entityId)
+    (:required [:omikuji-shrine-fortune/entityId :omikuji-shrine-fortune/fortuneLabel :omikuji-shrine-fortune/weightValue :omikuji-shrine-fortune/isDefault])
+    (:invariant "A captured snapshot must contain valid JSON and all referenced shrine and fortune records must resolve to existing entities.")
+    (:meaning "Guarantees local storage snapshot validity"))
 
   (class :omikuji-shrine-fortune/LocalStorageSnapshot
     (:extends [:kotoba/Resource])
-    (:implements [:omikuji-shrine-fortune/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :omikuji-shrine-fortune/entityId)
-    (:required [:omikuji-shrine-fortune/entityId :omikuji-shrine-fortune/storageKey :omikuji-shrine-fortune/snapshotSizeBytes :omikuji-shrine-fortune/capturedAt :omikuji-shrine-fortune/isCorrupted])
-    (:invariant "A LocalStorageSnapshot with isCorrupted=false must have snapshotSizeBytes > 0 and a storageKey matching the pattern itonami'.omikuji'.v1.")
-    (:meaning "Validates that captured snapshots are well-formed and not corrupted."))
+    (:required [:omikuji-shrine-fortune/entityId :omikuji-shrine-fortune/storageKey :omikuji-shrine-fortune/snapshotPayload :omikuji-shrine-fortune/capturedAt :omikuji-shrine-fortune/isCorrupt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A point-in-time capture of the device-local storage state used for persistence and recovery."))
 
-  (relation :omikuji-shrine-fortune/shrineHasFortuneRecords
+  (relation :omikuji-shrine-fortune/shrineFortuneRecords
     (:from :omikuji-shrine-fortune/Shrine)
     (:to :omikuji-shrine-fortune/FortuneRecord)
     (:foreign-key :omikuji-shrine-fortune/entityId))
 
-  (relation :omikuji-shrine-fortune/shrineHasWeightEntries
+  (relation :omikuji-shrine-fortune/shrineWeightEntries
     (:from :omikuji-shrine-fortune/Shrine)
     (:to :omikuji-shrine-fortune/FortuneWeightEntry)
     (:foreign-key :omikuji-shrine-fortune/entityId))
 
-  (relation :omikuji-shrine-fortune/shrineHasDrawSessions
-    (:from :omikuji-shrine-fortune/Shrine)
-    (:to :omikuji-shrine-fortune/DrawSession)
-    (:foreign-key :omikuji-shrine-fortune/entityId))
-
-  (relation :omikuji-shrine-fortune/drawSessionProducedFortune
+  (relation :omikuji-shrine-fortune/drawSessionFortuneRecords
     (:from :omikuji-shrine-fortune/DrawSession)
     (:to :omikuji-shrine-fortune/FortuneRecord)
     (:foreign-key :omikuji-shrine-fortune/entityId))
 
-  (relation :omikuji-shrine-fortune/storageSnapshotCoversShrines
+  (relation :omikuji-shrine-fortune/snapshotShrineRecords
     (:from :omikuji-shrine-fortune/LocalStorageSnapshot)
     (:to :omikuji-shrine-fortune/Shrine)
     (:foreign-key :omikuji-shrine-fortune/entityId))
+
+  (cross-relation :omikuji-shrine-fortune/omikujiShrineFortuneToRepositoryAnchor
+    (:from :omikuji-shrine-fortune/Shrine)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :omikuji-shrine-fortune/repositoryAnchorId))
+
+  (cross-relation :omikuji-shrine-fortune/omikujiShrineFortuneToCanonicalParent
+    (:from :omikuji-shrine-fortune/Shrine)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :omikuji-shrine-fortune/canonicalTargetId))
 
   (action :omikuji-shrine-fortune/create-shrine
     (:target :omikuji-shrine-fortune/Shrine)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new shrine with a custom or default weight distribution. If weights are empty, the standard distribution (大吉:16, 吉:35, 中吉:5, 小吉:4, 末吉:6, 凶:30, 大凶:4) is applied."))
+    (:meaning "Creates a new shrine with a name and optional custom fortune weights; defaults to standard weights if none provided."))
 
   (action :omikuji-shrine-fortune/update-shrine-weights
     (:target :omikuji-shrine-fortune/Shrine)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Updates the weight distribution of an existing shrine. Weights are provided as a JSON map of fortune labels to integer values."))
+    (:meaning "Updates the fortune weight distribution for an existing shrine."))
 
   (action :omikuji-shrine-fortune/draw-fortune
     (:target :omikuji-shrine-fortune/FortuneRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Draws a fortune from a shrine using crypto.getRandomValues with rejection sampling to ensure uniform selection proportional to weights. Enforces one draw per person per shrine per"))
+    (:meaning "Draws a fortune from a shrine using cryptographically secure random selection weighted by shrine entries; enforces one draw per shrine per day."))
 
   (action :omikuji-shrine-fortune/reset-fortune
     (:target :omikuji-shrine-fortune/FortuneRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a fortune record as tied (reset), releasing it so the person may draw again from the same shrine."))
+    (:meaning "Marks a fortune record as reset (tied off), allowing the user to draw again from the same shrine."))
 
   (action :omikuji-shrine-fortune/capture-storage-snapshot
     (:target :omikuji-shrine-fortune/LocalStorageSnapshot)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Captures a point-in-time snapshot of the local storage state for persistence and recovery purposes."))
+    (:meaning "Captures the current device-local storage state into a snapshot record for persistence and recovery."))
 
 )
